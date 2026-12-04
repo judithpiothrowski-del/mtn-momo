@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>MTN MoMo Loan · Smart Loan Calculator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%); font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; position: relative; overflow-x: hidden; }
+        body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 20% 50%, rgba(255, 192, 0, 0.1) 0%, transparent 60%); pointer-events: none; z-index: 0; }
+        @keyframes float { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-15px) rotate(3deg); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { opacity: 0.5; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
+        .app-container { max-width: 560px; width: 100%; margin: 0 auto; position: relative; z-index: 1; }
+        .hero { text-align: center; margin-bottom: 28px; animation: fadeInUp 0.6s ease-out; }
+        .mtn-logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px; }
+        .mtn-icon { font-size: 2.2rem; animation: float 3s ease-in-out infinite; }
+        .mtn-text { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, #ffffff, #FFC000); background-clip: text; -webkit-background-clip: text; color: transparent; letter-spacing: -0.5px; }
+        .mtn-sub { font-size: 0.7rem; color: #FFC000; letter-spacing: 2px; margin-top: -5px; }
+        .tagline { font-size: 0.85rem; color: #7e8aa2; margin-top: 8px; }
+        .trust-banner { display: flex; justify-content: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+        .trust-pill { background: rgba(255, 192, 0, 0.1); border: 1px solid rgba(255, 192, 0, 0.2); border-radius: 60px; padding: 6px 14px; font-size: 0.7rem; color: #FFC000; backdrop-filter: blur(10px); }
+        .calculator-card { background: rgba(17, 24, 39, 0.85); backdrop-filter: blur(20px); border-radius: 48px; border: 1px solid rgba(255, 192, 0, 0.2); padding: 32px 28px; box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5); transition: transform 0.3s ease, box-shadow 0.3s ease; animation: fadeInUp 0.6s ease-out 0.1s both; }
+        .calculator-card:hover { transform: translateY(-5px); box-shadow: 0 35px 55px -12px rgba(255, 192, 0, 0.2); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+        .card-badge { background: rgba(255, 192, 0, 0.15); border-radius: 60px; padding: 6px 14px; font-size: 0.7rem; color: #FFC000; font-weight: 500; }
+        .interest-badge { background: rgba(255, 255, 255, 0.05); border-radius: 60px; padding: 6px 14px; font-size: 0.7rem; color: #7e8aa2; }
+        .slider-group { margin-bottom: 32px; }
+        .slider-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+        .slider-label { font-size: 0.9rem; font-weight: 600; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }
+        .slider-value { font-size: 0.9rem; font-weight: 700; color: #FFC000; background: rgba(255, 192, 0, 0.15); padding: 6px 14px; border-radius: 40px; transition: all 0.2s ease; }
+        .custom-slider { width: 100%; height: 6px; -webkit-appearance: none; background: #1e2a3a; border-radius: 20px; outline: none; margin: 16px 0 8px; }
+        .custom-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #FFC000; cursor: pointer; box-shadow: 0 0 0 3px rgba(255, 192, 0, 0.3); transition: transform 0.1s ease; }
+        .custom-slider::-webkit-slider-thumb:hover { transform: scale(1.2); box-shadow: 0 0 0 5px rgba(255, 192, 0, 0.4); }
+        .range-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.65rem; color: #5c6f87; }
+        .interest-static { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255, 192, 0, 0.15); }
+        .interest-label { font-size: 0.9rem; font-weight: 600; color: #cbd5e1; }
+        .interest-value { font-size: 0.95rem; font-weight: 700; color: #FFC000; background: rgba(255, 192, 0, 0.1); padding: 6px 18px; border-radius: 40px; }
+        .result-section { text-align: center; margin: 28px 0 24px; padding: 28px 20px; background: linear-gradient(135deg, rgba(255, 192, 0, 0.08), rgba(255, 192, 0, 0.02)); border-radius: 40px; border: 1px solid rgba(255, 192, 0, 0.15); position: relative; overflow: hidden; }
+        .result-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #FFC000, transparent); }
+        .result-amount { font-size: 3.8rem; font-weight: 800; background: linear-gradient(145deg, #ffffff, #FFC000); background-clip: text; -webkit-background-clip: text; color: transparent; animation: pulse 0.5s ease-out; }
+        .result-label-text { font-size: 0.85rem; font-weight: 500; color: #7e8aa2; margin-top: 8px; }
+        .extra-info { margin-top: 12px; font-size: 0.7rem; color: #5c6f87; }
+        .extra-info span { color: #FFC000; font-weight: 600; }
+        .apply-btn { width: 100%; background: linear-gradient(135deg, #FFC000, #E5A800); border: none; padding: 18px 20px; font-size: 1rem; font-weight: 700; color: #0b1120; border-radius: 60px; cursor: pointer; transition: all 0.3s ease; font-family: inherit; position: relative; overflow: hidden; box-shadow: 0 4px 15px rgba(255, 192, 0, 0.3); }
+        .apply-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); transition: left 0.5s ease; }
+        .apply-btn:hover::before { left: 100%; }
+        .apply-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -8px rgba(255, 192, 0, 0.5); }
+        .apply-btn:active { transform: scale(0.97); }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
+        .stat-card { background: rgba(15, 23, 36, 0.6); backdrop-filter: blur(10px); border-radius: 24px; padding: 14px 8px; text-align: center; border: 1px solid rgba(255, 192, 0, 0.1); transition: all 0.2s ease; }
+        .stat-card:hover { border-color: rgba(255, 192, 0, 0.4); transform: translateY(-3px); background: rgba(255, 192, 0, 0.05); }
+        .stat-icon { font-size: 1.5rem; margin-bottom: 6px; }
+        .stat-number { font-size: 0.9rem; font-weight: 700; color: #FFC000; }
+        .stat-text { font-size: 0.6rem; color: #8a9aaa; margin-top: 2px; }
+        .ussd-card { background: rgba(255, 192, 0, 0.05); border-radius: 24px; padding: 14px 16px; margin-top: 20px; text-align: center; border: 1px solid rgba(255, 192, 0, 0.15); }
+        .ussd-code { font-size: 1.2rem; font-weight: 700; color: #FFC000; letter-spacing: 1px; }
+        .ussd-text { font-size: 0.65rem; color: #8a9aaa; margin-top: 4px; }
+        .footer-note { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; padding-top: 20px; font-size: 0.65rem; color: #5b6a8a; border-top: 1px solid rgba(255, 192, 0, 0.1); flex-wrap: wrap; }
+        @media (max-width: 520px) { .calculator-card { padding: 20px; } .result-amount { font-size: 2.5rem; } .stats-grid { gap: 8px; } .stat-card { padding: 10px 6px; } .mtn-text { font-size: 1.6rem; } }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="hero">
+        <div class="mtn-logo"><div class="mtn-icon">📱</div><div class="mtn-text">MTN MoMo Loan</div></div>
+        <div class="mtn-sub">Uganda</div>
+        <div class="tagline">Instant loans sent directly to your Mobile Money wallet</div>
+        <div class="trust-banner">
+            <div class="trust-pill">🏦 Bank of Uganda Regulated</div>
+            <div class="trust-pill">🔒 5-digit MoMo PIN Security</div>
+            <div class="trust-pill">📱 23.5M+ Customers</div>
+        </div>
+    </div>
+    <div class="calculator-card">
+        <div class="card-header"><span class="card-badge">💰 Calculate Your Loan</span><span class="interest-badge">5% Fixed APR</span></div>
+        <div class="slider-group">
+            <div class="slider-header"><span class="slider-label">💵 I want to borrow</span><span class="slider-value" id="borrowValueLabel">UGX 500,000</span></div>
+            <input type="range" id="amountSlider" class="custom-slider" min="50000" max="5000000" value="500000" step="10000">
+            <div class="range-labels"><span>UGX 50k</span><span>UGX 2.5M</span><span>UGX 5M</span></div>
+        </div>
+        <div class="slider-group">
+            <div class="slider-header"><span class="slider-label">📅 Duration</span><span class="slider-value" id="durationLabel">3 Months</span></div>
+            <input type="range" id="durationSlider" class="custom-slider" min="1" max="24" value="3" step="1">
+            <div class="range-labels"><span>1 mo</span><span>12 mos</span><span>24 mos</span></div>
+        </div>
+        <div class="interest-static"><span class="interest-label">Interest Rate</span><span class="interest-value">5% APR</span></div>
+    </div>
+    <div class="result-section">
+        <div class="result-amount" id="monthlyRepayment">UGX 167,360</div>
+        <div class="result-label-text">Estimated Monthly Repayment</div>
+        <div class="extra-info">Total repayment: <span id="totalRepayment">UGX 502,080</span> (principal + interest)</div>
+    </div>
+    <button class="apply-btn" id="applyNowBtn">Apply Now →</button>
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-number">23.5M+</div><div class="stat-text">MTN Customers</div></div>
+        <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-number">UGX 2.8T</div><div class="stat-text">Loans Disbursed</div></div>
+        <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-number">24 Hours</div><div class="stat-text">Disbursement</div></div>
+    </div>
+    <div class="ussd-card">
+        <div class="ussd-code">📱 Dial *165#</div>
+        <div class="ussd-text">Access MTN MoMo on any phone • No internet required</div>
+    </div>
+    <div class="footer-note">
+        <span>🔒</span> Bank of Uganda Regulated <span>🏦</span> Deposit Protection Bank <span>⭐</span> 4.8/5 Customer Rating <span>🔐</span> 5-Digit MoMo PIN Protected
+    </div>
+</div>
+<script>
+    const amountSlider = document.getElementById('amountSlider');
+    const durationSlider = document.getElementById('durationSlider');
+    const borrowLabel = document.getElementById('borrowValueLabel');
+    const durationLabel = document.getElementById('durationLabel');
+    const monthlyRepaymentSpan = document.getElementById('monthlyRepayment');
+    const totalRepaymentSpan = document.getElementById('totalRepayment');
+    const applyBtn = document.getElementById('applyNowBtn');
+    const RATE = 5;
+    let currentMonthly = 0;
+    function calcMonthly(principal, months, annualRate) { if (principal <= 0 || months <= 0) return 0; const r = (annualRate / 100) / 12; if (r === 0) return principal / months; const factor = Math.pow(1 + r, months); return principal * r * factor / (factor - 1); }
+    function formatNumber(value) { return value.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
+    function updateAll() {
+        let amount = parseFloat(amountSlider.value); let months = parseInt(durationSlider.value);
+        if (isNaN(amount)) amount = 500000; if (isNaN(months)) months = 3;
+        borrowLabel.innerText = 'UGX ' + amount.toLocaleString('en-US');
+        durationLabel.innerText = months + ' Month' + (months !== 1 ? 's' : '');
+        currentMonthly = calcMonthly(amount, months, RATE);
+        const totalPayment = currentMonthly * months;
+        monthlyRepaymentSpan.innerText = 'UGX ' + formatNumber(currentMonthly);
+        totalRepaymentSpan.innerText = 'UGX ' + formatNumber(totalPayment);
+        monthlyRepaymentSpan.style.animation = 'none';
+        setTimeout(() => { monthlyRepaymentSpan.style.animation = 'pulse 0.3s ease-out'; }, 10);
+    }
+    amountSlider.addEventListener('input', updateAll);
+    durationSlider.addEventListener('input', updateAll);
+    updateAll();
+    applyBtn.addEventListener('click', () => {
+        const amount = parseFloat(amountSlider.value); const months = parseInt(durationSlider.value);
+        window.location.href = 'apply.html?amount=' + amount.toFixed(2) + '&term=' + months + '&rate=' + RATE + '&monthly=' + currentMonthly.toFixed(2) + '&totalPayment=' + (currentMonthly * months).toFixed(2);
+    });
+</script>
+</body>
+</html>
